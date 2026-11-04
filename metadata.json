@@ -1,0 +1,6 @@
+{
+  "name": "Verity Ledger — Enterprise Financial ERP Engine",
+  "description": "Audit-compliant Corporate Financial Management System with high-precision DECIMAL double-entry bookkeeping, multi-currency FX snapshots, AP/AR settlement workflows, OFX/CSV bank reconciliation, and Accrual/Cash basis reporting.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
