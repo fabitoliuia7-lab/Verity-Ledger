@@ -1,13 +1,16 @@
 {
-  "name": "react-example",
+  "name": "mz-erp-financeiro",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
     "build": "vite build",
     "start": "NODE_ENV=production tsx server.ts",
     "preview": "vite preview",
+    "db:push": "drizzle-kit push --config=src/db/drizzle.config.ts",
+    "db:generate": "drizzle-kit generate --config=src/db/drizzle.config.ts",
+    "test": "tsx --test src/lib/financial-engine.test.ts",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit"
   },

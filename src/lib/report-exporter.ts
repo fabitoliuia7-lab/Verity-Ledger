@@ -651,7 +651,7 @@ export function buildInvoicePdfBytes(
     {
       kind: 'ROW',
       col1: 'CC-PGC',
-      col2: `Centro de Custo: ${invoice.costCenterCode} — ${invoice.costCenterName}`,
+      col2: `Centro de Custo: ${invoice.costCenterCode}`,
       col3: formatCurrencyDisplay(invoice.originalAmount, 'MZN'),
     },
     { kind: 'SPACER' },
@@ -721,7 +721,7 @@ export function triggerFileDownload(
   const blob =
     typeof content === 'string'
       ? new Blob([content], { type: mimeType })
-      : new Blob([content], { type: mimeType });
+      : new Blob([new Uint8Array(content)], { type: mimeType });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;

@@ -48,19 +48,19 @@ interface QuickBooksDashboardViewProps {
   reports: FinancialReportsData;
   onPostJournalEntry: (payload: {
     idempotencyKey: string;
-    entryDate: string;
+    postingDate: string;
     periodCode: string;
     description: string;
     sourceModule: string;
-    referenceId: string;
+    referenceDoc: string;
     transactionCurrency: string;
-    exchangeRateToBase: string;
+    exchangeRate: string;
     lines: {
       accountCode: string;
       costCenterCode: string;
-      debitAmount: string;
-      creditAmount: string;
-      lineMemo: string;
+      debitTx: string;
+      creditTx: string;
+      description: string;
     }[];
   }) => Promise<void>;
   onCreateInvoice: (payload: {
@@ -169,27 +169,27 @@ export const QuickBooksDashboardView: React.FC<QuickBooksDashboardViewProps> = (
       if (quickMode === 'INCOME_CASH') {
         await onPostJournalEntry({
           idempotencyKey: `qb-inc-${company.code.toLowerCase()}-${Date.now()}`,
-          entryDate,
+          postingDate: entryDate,
           periodCode: entryDate.slice(0, 7),
           description: descriptionOrEntity.trim(),
           sourceModule: 'QUICK_ENTRY_INCOME',
-          referenceId: `REC-${prefix}-${Date.now().toString().slice(-4)}`,
+          referenceDoc: `REC-${prefix}-${Date.now().toString().slice(-4)}`,
           transactionCurrency: 'MZN',
-          exchangeRateToBase: '1.00000000',
+          exchangeRate: '1.00000000',
           lines: [
             {
               accountCode: bankAccountCode,
               costCenterCode: activeCostCenter,
-              debitAmount: formattedAmount,
-              creditAmount: '0.0000',
-              lineMemo: `Entrada em banco (${bankAccountCode}) — ${descriptionOrEntity.trim()}`,
+              debitTx: formattedAmount,
+              creditTx: '0.0000',
+              description: `Entrada em banco (${bankAccountCode}) — ${descriptionOrEntity.trim()}`,
             },
             {
               accountCode: categoryAccountCode,
               costCenterCode: activeCostCenter,
-              debitAmount: '0.0000',
-              creditAmount: formattedAmount,
-              lineMemo: `Receita operacional (${categoryAccountCode}) — ${descriptionOrEntity.trim()}`,
+              debitTx: '0.0000',
+              creditTx: formattedAmount,
+              description: `Receita operacional (${categoryAccountCode}) — ${descriptionOrEntity.trim()}`,
             },
           ],
         });
@@ -200,27 +200,27 @@ export const QuickBooksDashboardView: React.FC<QuickBooksDashboardViewProps> = (
       } else if (quickMode === 'EXPENSE_CASH') {
         await onPostJournalEntry({
           idempotencyKey: `qb-exp-${company.code.toLowerCase()}-${Date.now()}`,
-          entryDate,
+          postingDate: entryDate,
           periodCode: entryDate.slice(0, 7),
           description: descriptionOrEntity.trim(),
           sourceModule: 'QUICK_ENTRY_EXPENSE',
-          referenceId: `DESP-${prefix}-${Date.now().toString().slice(-4)}`,
+          referenceDoc: `DESP-${prefix}-${Date.now().toString().slice(-4)}`,
           transactionCurrency: 'MZN',
-          exchangeRateToBase: '1.00000000',
+          exchangeRate: '1.00000000',
           lines: [
             {
               accountCode: categoryAccountCode,
               costCenterCode: activeCostCenter,
-              debitAmount: formattedAmount,
-              creditAmount: '0.0000',
-              lineMemo: `Gasto operacional (${categoryAccountCode}) — ${descriptionOrEntity.trim()}`,
+              debitTx: formattedAmount,
+              creditTx: '0.0000',
+              description: `Gasto operacional (${categoryAccountCode}) — ${descriptionOrEntity.trim()}`,
             },
             {
               accountCode: bankAccountCode,
               costCenterCode: activeCostCenter,
-              debitAmount: '0.0000',
-              creditAmount: formattedAmount,
-              lineMemo: `Saída de banco (${bankAccountCode}) — ${descriptionOrEntity.trim()}`,
+              debitTx: '0.0000',
+              creditTx: formattedAmount,
+              description: `Saída de banco (${bankAccountCode}) — ${descriptionOrEntity.trim()}`,
             },
           ],
         });
@@ -695,7 +695,7 @@ export const QuickBooksDashboardView: React.FC<QuickBooksDashboardViewProps> = (
           <div className="space-y-3">
             {bankAccounts.map((bank) => {
               const glAcc = accounts.find((a) => a.code === bank.glAccountCode);
-              const liveBalance = glAcc ? glAcc.currentBalance : bank.currentBalance;
+              const liveBalance = glAcc ? glAcc.netBalance : bank.currentBalance;
               return (
                 <div
                   key={bank.id}
@@ -706,7 +706,7 @@ export const QuickBooksDashboardView: React.FC<QuickBooksDashboardViewProps> = (
                       {bank.bankName} ({bank.glAccountCode})
                     </div>
                     <div className="text-[11px] font-mono text-slate-500">
-                      IBAN: {bank.accountNumberMasked}
+                      IBAN: {bank.iban}
                     </div>
                   </div>
                   <div className="text-right">
@@ -918,7 +918,7 @@ export const QuickBooksDashboardView: React.FC<QuickBooksDashboardViewProps> = (
                         </span>
                       </div>
                       <div className="text-[11px] text-slate-500">
-                        Data: {je.entryDate} · Contas:{' '}
+                        Data: {je.postingDate} · Contas:{' '}
                         {je.lines.map((l) => `${l.accountCode}`).join(' ↔ ')}
                       </div>
                     </div>

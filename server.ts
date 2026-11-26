@@ -3,6 +3,7 @@ import path from 'node:path';
 import { createServer as createViteServer } from 'vite';
 import { optionalAuth, requireAuth, AuthRequest } from './src/middleware/auth.ts';
 import { getOrCreateUser } from './src/db/users.ts';
+import { pool } from './src/db/index.ts';
 import {
   getErpSnapshot,
   createAccountCommand,
@@ -23,9 +24,24 @@ import {
 
 async function startServer() {
   const app = express();
-  const PORT = 3000;
+  const PORT = Number(process.env.PORT) || 3000;
 
   app.use(express.json({ limit: '2mb' }));
+
+  // Healthcheck endpoint for verifying PostgreSQL / Supabase connectivity
+  app.get('/api/health', async (_req, res) => {
+    try {
+      await pool.query('SELECT 1');
+      res.json({ status: 'ok', database: 'connected' });
+    } catch (error: any) {
+      console.error('Database healthcheck failed:', error);
+      res.status(503).json({
+        status: 'error',
+        database: 'disconnected',
+        error: 'Unable to reach PostgreSQL database',
+      });
+    }
+  });
 
   // Sync Authenticated Firebase User Profile to PostgreSQL
   app.post('/api/auth/sync', requireAuth, async (req: AuthRequest, res) => {

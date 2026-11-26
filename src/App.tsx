@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { signInWithPopup, signOut, onAuthStateChanged, User } from 'firebase/auth';
-import { auth, googleAuthProvider } from './lib/firebase.ts';
+import { auth, googleAuthProvider, isFirebaseConfigured } from './lib/firebase.ts';
 import {
   COMPANIES,
   CompanyCode,
@@ -46,6 +46,7 @@ export default function App() {
   const activeCompany = customProfiles[activeCompanyCode] || COMPANIES[activeCompanyCode];
 
   useEffect(() => {
+    if (!auth) return;
     const unsub = onAuthStateChanged(auth, async (user) => {
       setCurrentUser(user);
       if (user) {
@@ -111,7 +112,7 @@ export default function App() {
   }, [activeCompanyCode, loadSnapshot]);
 
   const handleGoogleSignIn = async () => {
-    if (signingInRef.current) return;
+    if (!auth || signingInRef.current) return;
     signingInRef.current = true;
     setSigningIn(true);
     setAuthNotice(null);
@@ -404,28 +405,30 @@ export default function App() {
                 </div>
               )}
 
-              {currentUser ? (
-                <div className="flex items-center gap-3">
-                  <span className="text-slate-600">
-                    Sessão: <strong className="text-slate-900">{currentUser.email}</strong>
-                  </span>
+              {isFirebaseConfigured && auth && (
+                currentUser ? (
+                  <div className="flex items-center gap-3">
+                    <span className="text-slate-600">
+                      Sessão: <strong className="text-slate-900">{currentUser.email}</strong>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => auth && signOut(auth)}
+                      className="px-3 py-1.5 font-medium text-slate-700 border border-slate-300 rounded-lg hover:bg-slate-100 whitespace-nowrap shrink-0"
+                    >
+                      Terminar Sessão
+                    </button>
+                  </div>
+                ) : (
                   <button
                     type="button"
-                    onClick={() => signOut(auth)}
-                    className="px-3 py-1.5 font-medium text-slate-700 border border-slate-300 rounded-lg hover:bg-slate-100 whitespace-nowrap shrink-0"
+                    disabled={signingIn}
+                    onClick={handleGoogleSignIn}
+                    className="px-3.5 py-2 font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-50 transition-colors whitespace-nowrap shrink-0"
                   >
-                    Terminar Sessão
+                    {signingIn ? 'A autenticar...' : 'Iniciar Sessão Google'}
                   </button>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  disabled={signingIn}
-                  onClick={handleGoogleSignIn}
-                  className="px-3.5 py-2 font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-50 transition-colors whitespace-nowrap shrink-0"
-                >
-                  {signingIn ? 'A autenticar...' : 'Iniciar Sessão Google'}
-                </button>
+                )
               )}
             </div>
           </div>

@@ -11,6 +11,12 @@ export const requireAuth = async (
   res: Response,
   next: NextFunction
 ) => {
+  if (!adminAuth) {
+    return res.status(503).json({
+      error: 'Authentication provider is not configured on this server.',
+    });
+  }
+
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     return res.status(401).json({ error: 'Unauthorized: Missing token' });
@@ -32,13 +38,17 @@ export const optionalAuth = async (
   _res: Response,
   next: NextFunction
 ) => {
+  if (!adminAuth) {
+    return next();
+  }
+
   const authHeader = req.headers.authorization;
   if (authHeader && authHeader.startsWith('Bearer ')) {
     const token = authHeader.split('Bearer ')[1];
     try {
       req.user = await adminAuth.verifyIdToken(token);
     } catch {
-      // Fallback to anonymous session actor for read/sandbox testing
+      // Fallback to anonymous session actor
     }
   }
   next();
